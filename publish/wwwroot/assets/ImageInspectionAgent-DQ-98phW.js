@@ -1,0 +1,1 @@
+import{H as e,R as t,h as n,t as r,y as i}from"./_plugin-vue_export-helper-CEHqdxVI.js";var a={},o={class:`image-inspection-agent`};function s(r,a){let s=e(`el-empty`);return t(),n(`div`,o,[i(s,{description:`图像检测智能体 - 功能暂不开放`,"image-size":200})])}var c=r(a,[[`render`,s],[`__scopeId`,`data-v-04c3c06b`]]);export{c as default};

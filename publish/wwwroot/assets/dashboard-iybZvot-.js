@@ -1,0 +1,1 @@
+import{t as e}from"./request-CQGCbHUr.js";function t(t,n){return e.get(`/api/dashboard/summary`,{params:{startDate:t,endDate:n}})}function n(t){return e.get(`/api/dashboard/device-efficiency`,{params:{deviceId:t}})}function r(t,n){return e.get(`/api/dashboard/device-efficiency-trend`,{params:{deviceId:t,granularity:n}})}export{n,r,t};

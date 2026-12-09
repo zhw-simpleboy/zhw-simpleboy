@@ -1,0 +1,431 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>PluginAbstractions</name>
+    </assembly>
+    <members>
+        <member name="T:PluginAbstractions.BaseDevice">
+            <summary>
+            设备配置描述符，宿主在调用 <see cref="M:PluginAbstractions.IDeviceDriver.Initialize(PluginAbstractions.BaseDevice)"/> 前填充。
+            包含连接参数、测点字典和五个驱动专用的扩展字段。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.DeviceId">
+            <summary>设备在宿主系统中的唯一 ID</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.DeviceName">
+            <summary>设备名称</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.IP">
+            <summary>设备 IP 地址</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.Port">
+            <summary>设备端口</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.DeviceNumber">
+            <summary>设备在协议层的地址（如 Modbus 从站 ID、RTU 地址）</summary>
+        </member>
+        <member name="F:PluginAbstractions.BaseDevice.YCItemDicts">
+            <summary>遥测（模拟量）测点字典集合</summary>
+        </member>
+        <member name="F:PluginAbstractions.BaseDevice.YXItemDicts">
+            <summary>遥信（开关量）测点字典集合</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.Remark1">
+            <summary>扩展字段 1（驱动自定义，如串口波特率、超时时间）</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.Remark2">
+            <summary>扩展字段 2</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.Remark3">
+            <summary>扩展字段 3</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.Remark4">
+            <summary>扩展字段 4</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDevice.Remark5">
+            <summary>扩展字段 5</summary>
+        </member>
+        <member name="T:PluginAbstractions.BaseDeviceDriver">
+            <summary>
+            驱动基类，提供 <see cref="M:PluginAbstractions.BaseDeviceDriver.DriverLog(System.String,System.Exception)"/>、<see cref="M:PluginAbstractions.BaseDeviceDriver.SetYCData(PluginAbstractions.YcpTableRow,System.Object)"/>、
+            <see cref="M:PluginAbstractions.BaseDeviceDriver.SetYXData(PluginAbstractions.YxpTableRow,System.Boolean)"/> 等便利方法。
+            建议所有驱动继承此类而非直接实现 <see cref="T:PluginAbstractions.IDeviceDriver"/>。
+            </summary>
+            <remarks>
+            <para><b>线程安全：</b>每个设备拥有独立的驱动实例，
+            <see cref="M:PluginAbstractions.BaseDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)"/>、<see cref="M:PluginAbstractions.BaseDeviceDriver.GetYX(PluginAbstractions.YxpTableRow)"/>、<see cref="M:PluginAbstractions.BaseDeviceDriver.SetParm(System.String,System.String,System.String)"/> 无需额外同步。</para>
+            <para><b>Device 属性：</b>由构造函数注入，包含当前设备的 IP、端口、测点字典、Remark 扩展字段。</para>
+            </remarks>
+        </member>
+        <member name="P:PluginAbstractions.BaseDeviceDriver.Device">
+            <summary>当前正在操作的设备配置（构造时绑定，永不改变）</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDeviceDriver.LogWriter">
+            <summary>日志写入器（构造时绑定）</summary>
+        </member>
+        <member name="P:PluginAbstractions.BaseDeviceDriver.IsInitialized">
+            <summary>是否已完成首次初始化。</summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.#ctor(PluginAbstractions.BaseDevice,PluginAbstractions.IDriverLogWriter)">
+            <summary>
+            构造驱动实例，绑定设备和日志写入器。
+            每个设备拥有独立的驱动实例，无需 AttachContext 切换上下文。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.DriverLog(System.String,System.Exception)">
+            <summary>
+            写驱动日志。自动附带驱动名称和设备编号。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.GetDriverInfo">
+            <inheritdoc cref="M:PluginAbstractions.IDeviceDriver.GetDriverInfo"/>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.Initialize(PluginAbstractions.BaseDevice)">
+            <summary>
+            初始化设备连接。首次调用执行 DoInitialize；配置变更时自动重新初始化。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.DoInitialize(PluginAbstractions.BaseDevice)">
+            <summary>
+            子类实现：建立设备连接。只在首次未初始化时调用一次。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.Disconnect">
+            <inheritdoc cref="M:PluginAbstractions.IDeviceDriver.Disconnect"/>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)">
+            <inheritdoc cref="M:PluginAbstractions.IDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)"/>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.GetYX(PluginAbstractions.YxpTableRow)">
+            <inheritdoc cref="M:PluginAbstractions.IDeviceDriver.GetYX(PluginAbstractions.YxpTableRow)"/>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.SetParm(System.String,System.String,System.String)">
+            <inheritdoc cref="M:PluginAbstractions.IDeviceDriver.SetParm(System.String,System.String,System.String)"/>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.ReportRunStatus">
+            <summary>
+            驱动直接上报设备运行状态（可选通道，铁律①允许驱动自判定）。
+            返回非 null 时，宿主跳过「运行信号/报警」推导、直接采用该值（仍低于「保养中」优先级）。
+            返回 null 表示驱动不直接判定，宿主按默认逻辑（连接状态 + 运行信号 + 报警）推导。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.SetYCData(PluginAbstractions.YcpTableRow,System.Object)">
+            <summary>
+            设置遥测行数据。直接赋值 <c>row.Value = value</c>。
+            子类可重写以加入单位转换、报警判断等逻辑。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.SetYXData(PluginAbstractions.YxpTableRow,System.Boolean)">
+            <summary>
+            设置遥信行数据。直接赋值 <c>row.Value = value</c>。
+            子类可重写以加入额外处理。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.ResetInitialized">
+            <summary>
+            复位初始化状态，允许下次 Initialize 重新执行 DoInitialize。
+            驱动检测到永久断开时调用此方法。
+            </summary>
+        </member>
+        <member name="M:PluginAbstractions.BaseDeviceDriver.Dispose">
+            <summary>
+            释放资源，默认调用 <see cref="M:PluginAbstractions.BaseDeviceDriver.Disconnect"/>，并复位初始化状态。
+            子类可重写添加额外清理。
+            </summary>
+        </member>
+        <member name="T:PluginAbstractions.DeviceStatus">
+            <summary>
+            设备连接状态，由宿主根据扫描结果自动更新。
+            </summary>
+        </member>
+        <member name="F:PluginAbstractions.DeviceStatus.Disconnected">
+            <summary>离线：扫描超时/数据未更新，未确认断线（红色）</summary>
+        </member>
+        <member name="F:PluginAbstractions.DeviceStatus.Connected">
+            <summary>正常在线（绿色）</summary>
+        </member>
+        <member name="F:PluginAbstractions.DeviceStatus.Error">
+            <summary>驱动异常/代码异常（紫色）</summary>
+        </member>
+        <member name="F:PluginAbstractions.DeviceStatus.Unknown">
+            <summary>未知：初始化失败/驱动加载失败/手动断开（黄色）</summary>
+        </member>
+        <member name="T:PluginAbstractions.DriverInfo">
+            <summary>
+            驱动元信息，由 <see cref="M:PluginAbstractions.IDeviceDriver.GetDriverInfo"/> 返回。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.DriverInfo.DriverName">
+            <summary>驱动名称（如 "ModbusRTU.HZD"），与驱动文件名（不含扩展名）一致</summary>
+        </member>
+        <member name="P:PluginAbstractions.DriverInfo.Version">
+            <summary>驱动版本号（如 "1.0.0"）</summary>
+        </member>
+        <member name="P:PluginAbstractions.DriverInfo.Description">
+            <summary>驱动功能描述</summary>
+        </member>
+        <member name="P:PluginAbstractions.DriverInfo.Manufacturer">
+            <summary>驱动厂商/开发者</summary>
+        </member>
+        <member name="T:PluginAbstractions.DriverRunStatus">
+            <summary>
+            驱动直接上报的设备运行状态（取值与宿主 DeviceRunStatus 一致，宿主按 (int) 强转）。
+            用于「数据源本身就给出权威状态」的驱动（如客户接口直接返回 runState），
+            免去再拆成多个运行信号点/报警点来间接推导。
+            </summary>
+        </member>
+        <member name="F:PluginAbstractions.DriverRunStatus.Running">
+            <summary>运行中</summary>
+        </member>
+        <member name="F:PluginAbstractions.DriverRunStatus.Standby">
+            <summary>待机空闲</summary>
+        </member>
+        <member name="F:PluginAbstractions.DriverRunStatus.StoppedOffline">
+            <summary>停机离线</summary>
+        </member>
+        <member name="F:PluginAbstractions.DriverRunStatus.Fault">
+            <summary>故障损坏</summary>
+        </member>
+        <member name="F:PluginAbstractions.DriverRunStatus.Maintenance">
+            <summary>保养中</summary>
+        </member>
+        <member name="F:PluginAbstractions.DriverRunStatus.Unknown">
+            <summary>未知</summary>
+        </member>
+        <member name="T:PluginAbstractions.IDeviceDriver">
+            <summary>
+            设备驱动接口 —— 所有 IoT 驱动插件必须实现此接口。
+            </summary>
+            <remarks>
+            <para><b>线程安全要求（重要）：</b></para>
+            <para>宿主系统每种驱动类型只创建一个实例，该实例会被多个扫描线程并发调用
+            来处理同一驱动类型下的不同设备。因此 <see cref="M:PluginAbstractions.IDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)"/>、<see cref="M:PluginAbstractions.IDeviceDriver.GetYX(PluginAbstractions.YxpTableRow)"/>、
+            <see cref="M:PluginAbstractions.IDeviceDriver.SetParm(System.String,System.String,System.String)"/> 必须是线程安全的。</para>
+            <para>推荐做法：</para>
+            <list type="bullet">
+              <item>使用 <see cref="T:System.Collections.Concurrent.ConcurrentDictionary`2"/> 而非 <c>Dictionary</c></item>
+              <item>避免可变静态字段（除非本身线程安全）</item>
+              <item>每个设备的数据用 <c>Device.DeviceNumber</c> 作为 key 隔离存储</item>
+            </list>
+            </remarks>
+        </member>
+        <member name="M:PluginAbstractions.IDeviceDriver.GetDriverInfo">
+            <summary>返回驱动元信息（名称、版本、描述、厂商）</summary>
+        </member>
+        <member name="M:PluginAbstractions.IDeviceDriver.Initialize(PluginAbstractions.BaseDevice)">
+            <summary>
+            初始化驱动，建立与物理设备的连接。
+            </summary>
+            <param name="baseDevice">设备配置（IP、端口、测点字典、Remark 扩展字段等）</param>
+            <returns>true: 连接/初始化成功；false: 失败，宿主会将设备状态设为 Disconnected</returns>
+        </member>
+        <member name="M:PluginAbstractions.IDeviceDriver.Disconnect">
+            <summary>断开连接，释放通信资源（但不释放驱动实例本身）</summary>
+        </member>
+        <member name="M:PluginAbstractions.IDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)">
+            <summary>
+            读取一个遥测（模拟量）测点的当前值。
+            </summary>
+            <param name="row">
+            入参：<see cref="P:PluginAbstractions.YcpTableRow.main_instruction"/>、<see cref="P:PluginAbstractions.YcpTableRow.minor_instruction"/>、
+                  <see cref="P:PluginAbstractions.YcpTableRow.yc_code"/> 由宿主填充。
+            出参：驱动将读取到的值写入 <see cref="P:PluginAbstractions.YcpTableRow.Value"/>。
+            </param>
+            <returns>
+            true:  本次通信成功，<c>row.Value</c> 已被赋值（有效值或 null）；
+                   <c>Value</c> 为 null 表示"该测点存在但当前无数据/不适用"。
+            false: 通信失败/设备不可达/超时，宿主可能将设备标记为 Disconnected。
+            </returns>
+        </member>
+        <member name="M:PluginAbstractions.IDeviceDriver.GetYX(PluginAbstractions.YxpTableRow)">
+            <summary>
+            读取一个遥信（开关量/状态）测点的当前值。
+            </summary>
+            <param name="row">
+            入参：<see cref="P:PluginAbstractions.YxpTableRow.main_instruction"/>、<see cref="P:PluginAbstractions.YxpTableRow.minor_instruction"/>、
+                  <see cref="P:PluginAbstractions.YxpTableRow.yx_code"/>、<see cref="P:PluginAbstractions.YxpTableRow.IsAlarmPoint"/> 由宿主填充。
+            出参：驱动将读取到的布尔值写入 <see cref="P:PluginAbstractions.YxpTableRow.Value"/>。
+            </param>
+            <returns>
+            true:  本次通信成功，<c>row.Value</c> 已被赋值；
+            false: 通信失败/设备不可达/超时。
+            </returns>
+        </member>
+        <member name="M:PluginAbstractions.IDeviceDriver.SetParm(System.String,System.String,System.String)">
+            <summary>
+            向设备写入参数/下发控制指令。
+            </summary>
+            <param name="mainInstruction">主指令（语义由驱动定义，如 Modbus 功能码）</param>
+            <param name="minorInstruction">次指令（语义由驱动定义，如寄存器地址）</param>
+            <param name="value">要写入的值（字符串形式，驱动自行解析）</param>
+            <returns>true: 写入成功；false: 写入失败</returns>
+        </member>
+        <member name="T:PluginAbstractions.IDriverLogWriter">
+            <summary>
+            驱动日志写入接口。宿主向驱动注入实现，驱动通过 <see cref="M:PluginAbstractions.BaseDeviceDriver.DriverLog(System.String,System.Exception)"/> 间接调用。
+            </summary>
+            <remarks>实现者必须保证 <see cref="M:PluginAbstractions.IDriverLogWriter.WriteDriverLog(System.String,System.String,System.String,System.Exception)"/> 不抛异常。</remarks>
+        </member>
+        <member name="M:PluginAbstractions.IDriverLogWriter.WriteDriverLog(System.String,System.String,System.String,System.Exception)">
+            <summary>
+            写入一条驱动日志。
+            </summary>
+            <param name="driverName">驱动名称</param>
+            <param name="deviceId">设备编号（DeviceNumber）</param>
+            <param name="message">日志消息</param>
+            <param name="exception">可选的异常对象</param>
+        </member>
+        <member name="T:PluginAbstractions.LogType">
+            <summary>
+            日志类型
+            </summary>
+        </member>
+        <member name="F:PluginAbstractions.LogType.SystemLog">
+            <summary>系统日志（宿主产生）</summary>
+        </member>
+        <member name="F:PluginAbstractions.LogType.DriverLog">
+            <summary>驱动日志（驱动程序通过 <see cref="M:PluginAbstractions.BaseDeviceDriver.DriverLog(System.String,System.Exception)"/> 产生）</summary>
+        </member>
+        <member name="T:PluginAbstractions.YCItemDict">
+            <summary>
+            遥测（模拟量）测点字典条目，存储在 <see cref="F:PluginAbstractions.BaseDevice.YCItemDicts"/> 中。
+            宿主在调用 <see cref="M:PluginAbstractions.IDeviceDriver.Initialize(PluginAbstractions.BaseDevice)"/> 前填充此集合，
+            驱动在 <see cref="M:PluginAbstractions.IDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)"/> 中根据 MainInstruction/MinorInstruction 定位测点。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.PointName">
+            <summary>测点名称（如 "A相电压"）</summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.CodePropertyName">
+            <summary>测点编码/属性名</summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.MinorInstruction">
+            <summary>
+            次指令：由驱动定义语义。
+            示例：Modbus 寄存器子地址、DL/T645 数据标识 DI1、HTTP 参数名。
+            用户需根据所选用驱动的文档来填写此字段。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.MainInstruction">
+            <summary>
+            主指令：由驱动定义语义。
+            示例：Modbus 功能码（03=读保持寄存器、04=读输入寄存器）、
+            DL/T645 控制码、HTTP 路由路径。
+            用户需根据所选用驱动的文档来填写此字段。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.Description">
+            <summary>测点描述</summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.MinValue">
+            <summary>工程值下限（可选）</summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.MaxValue">
+            <summary>工程值上限（可选）</summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.AlarmHigh">
+            <summary>高报警阈值（可选）</summary>
+        </member>
+        <member name="P:PluginAbstractions.YCItemDict.AlarmLow">
+            <summary>低报警阈值（可选）</summary>
+        </member>
+        <member name="T:PluginAbstractions.YcpTableRow">
+            <summary>
+            遥测（模拟量）扫描行。宿主填充指令字段，驱动填充 <see cref="P:PluginAbstractions.YcpTableRow.Value"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YcpTableRow.minor_instruction">
+            <summary>
+            次指令：由驱动决定语义。
+            常见用法：Modbus 子功能码、数据标识符、寄存器子地址。
+            驱动应在文档中说明自己如何解释此字段。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YcpTableRow.main_instruction">
+            <summary>
+            主指令：由驱动决定语义。
+            常见用法：Modbus 功能码（03=读保持寄存器）、HTTP 路由、OPC 标签路径。
+            驱动应在文档中说明自己如何解释此字段。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YcpTableRow.yc_code">
+            <summary>
+            遥测点编码，对应 <see cref="P:PluginAbstractions.YCItemDict.CodePropertyName"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YcpTableRow.DataType">
+            <summary>
+            数据类型（宿主从点位配置传入）。
+            驱动可用此字段在 minor_instruction 为空时推断数据类型。
+            0=Boolean 1=INT16 2=FLOAT32 3=String 4=UINT16 5=INT32 6=UINT32
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YcpTableRow.Value">
+            <summary>
+            读取结果。驱动在 <see cref="M:PluginAbstractions.IDeviceDriver.GetYC(PluginAbstractions.YcpTableRow)"/> 中赋值。
+            null 表示"该测点当前无有效数据"。
+            </summary>
+        </member>
+        <member name="T:PluginAbstractions.YXItemDict">
+            <summary>
+            遥信（开关量/状态）测点字典条目，存储在 <see cref="F:PluginAbstractions.BaseDevice.YXItemDicts"/> 中。
+            与 <see cref="T:PluginAbstractions.YCItemDict"/> 类似，MainInstruction/MinorInstruction 的语义由驱动定义。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YXItemDict.PointName">
+            <summary>测点名称（如 "断路器状态"）</summary>
+        </member>
+        <member name="P:PluginAbstractions.YXItemDict.CodePropertyName">
+            <summary>测点编码/属性名</summary>
+        </member>
+        <member name="P:PluginAbstractions.YXItemDict.MinorInstruction">
+            <summary>
+            次指令：由驱动定义语义。参见 <see cref="P:PluginAbstractions.YCItemDict.MinorInstruction"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YXItemDict.MainInstruction">
+            <summary>
+            主指令：由驱动定义语义。参见 <see cref="P:PluginAbstractions.YCItemDict.MainInstruction"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YXItemDict.Description">
+            <summary>测点描述</summary>
+        </member>
+        <member name="T:PluginAbstractions.YxpTableRow">
+            <summary>
+            遥信（开关量/状态）扫描行。宿主填充指令字段，驱动填充 <see cref="P:PluginAbstractions.YxpTableRow.Value"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YxpTableRow.minor_instruction">
+            <summary>
+            次指令：由驱动决定语义。参见 <see cref="P:PluginAbstractions.YcpTableRow.minor_instruction"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YxpTableRow.main_instruction">
+            <summary>
+            主指令：由驱动决定语义。参见 <see cref="P:PluginAbstractions.YcpTableRow.main_instruction"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YxpTableRow.yx_code">
+            <summary>
+            遥信点编码，对应 <see cref="P:PluginAbstractions.YXItemDict.CodePropertyName"/>。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YxpTableRow.DataType">
+            <summary>
+            数据类型（宿主从点位配置传入）。0=Boolean
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YxpTableRow.Value">
+            <summary>
+            读取结果。驱动在 <see cref="M:PluginAbstractions.IDeviceDriver.GetYX(PluginAbstractions.YxpTableRow)"/> 中赋值。
+            </summary>
+        </member>
+        <member name="P:PluginAbstractions.YxpTableRow.IsAlarmPoint">
+            <summary>
+            是否为告警点。宿主设置，驱动无需关心。
+            </summary>
+        </member>
+    </members>
+</doc>
