@@ -126,6 +126,9 @@
             未闭环前每日循环督办，条件消除自动闭环。
             </summary>
         </member>
+        <member name="M:AIotService.BackgroundServices.WarningScanBackgroundService.CycleLengthDays(System.String,System.Int32)">
+            <summary>把保养周期折算成天数（每月按 30 天近似），用于判断「即将到期」提前提醒是否有意义。</summary>
+        </member>
         <member name="T:AIotService.Channels.AI.PredictiveMaintenance.FeatureEventChannel">
             <summary>
             特征事件通道
@@ -1199,18 +1202,22 @@
             单台设备效能指标（累计运行时长/稼动率/MTBF/MTTR/重大故障/一次修复率）。
             </summary>
         </member>
-        <member name="M:AIotService.Controllers.DashboardController.GetDeviceEfficiencyTrend(System.String,System.String)">
+        <member name="M:AIotService.Controllers.DashboardController.GetDeviceEfficiencyTrend(System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
             单台设备效能趋势（环形图 + 日/周/月趋势 + MTBF/MTTR 月趋势）。
             </summary>
             <param name="deviceId">设备ID。</param>
             <param name="granularity">粒度：day / week / month，缺省 day。</param>
+            <param name="startDate">查询起始日期（缺省最近 30 天）。</param>
+            <param name="endDate">查询结束日期（缺省今天）。</param>
         </member>
-        <member name="M:AIotService.Controllers.DashboardController.GetGlobalEfficiency(System.String)">
+        <member name="M:AIotService.Controllers.DashboardController.GetGlobalEfficiency(System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
             全局（全厂）效能指标（稼动率环形图 + MTBF/MTTR/重大故障/一次修复率），与按设备下钻并存。
             </summary>
             <param name="granularity">粒度：day / week / month，缺省 day。</param>
+            <param name="startDate">查询起始日期（缺省最近 30 天）。</param>
+            <param name="endDate">查询结束日期（缺省今天）。</param>
         </member>
         <member name="M:AIotService.Controllers.DashboardController.GetDeviceStatusTimeline(System.String)">
             <summary>
@@ -3233,17 +3240,18 @@
             均以「该设备」为口径：运行时长取自 Device 手填+自动累计，故障取自该设备的 FaultCase。
             </summary>
         </member>
-        <member name="M:AIotService.DatabaseOperations.Repositories.Implementations.DashboardRepository.GetGlobalEfficiencyAsync(System.String)">
+        <member name="M:AIotService.DatabaseOperations.Repositories.Implementations.DashboardRepository.GetGlobalEfficiencyAsync(System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
-            全局（全厂）效能指标：稼动率（环形图 日/周/月）+ MTBF + MTTR + 重大故障（本月）+ 一次修复率（本月）。
+            全局（全厂）效能指标：稼动率（环形图 所选期间）+ MTBF + MTTR + 重大故障（本月）+ 一次修复率（本月）。
             与「按设备」下钻并存，满足客户「全局 + 按设备」双口径。
             </summary>
         </member>
-        <member name="M:AIotService.DatabaseOperations.Repositories.Implementations.DashboardRepository.GetDeviceEfficiencyTrendAsync(System.String,System.String)">
+        <member name="M:AIotService.DatabaseOperations.Repositories.Implementations.DashboardRepository.GetDeviceEfficiencyTrendAsync(System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
             单台设备的效能趋势（环形图 + 日/周/月趋势 + MTBF/MTTR 月趋势）。
             运行时长仅取自动累计（AutoRunSeconds），手填历史只计入「累计总数」不进趋势；
             「日/周/月」按中国时区(UTC+8)切天；稼动率 >100% 封顶为 100。
+            支持自选起止日期（date-only），快照查询在 SQL 层按日期过滤，不全量拉内存。
             </summary>
         </member>
         <member name="M:AIotService.DatabaseOperations.Repositories.Implementations.DashboardRepository.ChinaDayStartUtc(System.DateTime)">
@@ -3285,9 +3293,6 @@
             数据来源：优先用「运行状态」测点的历史数据（真实历史，每分钟一条）推断运行状态；
             无历史数据时回退 DeviceStatusLog（状态变化日志），再回退当前 RunStatus。
             </summary>
-        </member>
-        <member name="M:AIotService.DatabaseOperations.Repositories.Implementations.DashboardRepository.MapRunState(System.String)">
-            <summary>客户接口 runState（RUN/IDLE/DOWN/OFF）→ 系统运行状态（DeviceRunStatus）</summary>
         </member>
         <member name="T:AIotService.DatabaseOperations.Repositories.Implementations.DeviceLedgerOverviewRepository">
             <summary>
@@ -4061,18 +4066,22 @@
             获取单台设备的效能指标（累计运行时长/稼动率/MTBF/MTTR/重大故障/一次修复率）。
             </summary>
         </member>
-        <member name="M:AIotService.DatabaseOperations.Repositories.Interfaces.IDashboardRepository.GetDeviceEfficiencyTrendAsync(System.String,System.String)">
+        <member name="M:AIotService.DatabaseOperations.Repositories.Interfaces.IDashboardRepository.GetDeviceEfficiencyTrendAsync(System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
             获取单台设备的效能趋势（环形图 + 日/周/月趋势 + MTBF/MTTR 月趋势）。
             </summary>
             <param name="deviceId">设备ID。</param>
             <param name="granularity">粒度：day / week / month。</param>
+            <param name="startDate">查询起始日期（中国时区，date-only，缺省最近 30 天）。</param>
+            <param name="endDate">查询结束日期（中国时区，date-only，缺省今天）。</param>
         </member>
-        <member name="M:AIotService.DatabaseOperations.Repositories.Interfaces.IDashboardRepository.GetGlobalEfficiencyAsync(System.String)">
+        <member name="M:AIotService.DatabaseOperations.Repositories.Interfaces.IDashboardRepository.GetGlobalEfficiencyAsync(System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
             获取全局（全厂）效能指标（稼动率环形图 + MTBF/MTTR/重大故障/一次修复率），与按设备下钻并存。
             </summary>
             <param name="granularity">粒度：day / week / month。</param>
+            <param name="startDate">查询起始日期（中国时区，date-only，缺省最近 30 天）。</param>
+            <param name="endDate">查询结束日期（中国时区，date-only，缺省今天）。</param>
         </member>
         <member name="M:AIotService.DatabaseOperations.Repositories.Interfaces.IDashboardRepository.GetDeviceStatusTimelineAsync(System.String)">
             <summary>
@@ -6375,6 +6384,12 @@
         <member name="P:AIotService.Models.Responses.MaintenancePlanResponse.AssignedUserName">
             <summary>实际执行人：显式指定优先；否则取该计划待执行工单的 Repairer（负载均衡结果），为空表示待派单。</summary>
         </member>
+        <member name="P:AIotService.Models.Responses.MaintenancePlanOrderResponse.CycleType">
+            <summary>周期类型（Daily/Weekly/Monthly/Quarterly/Yearly），供工单列表展示「周期」</summary>
+        </member>
+        <member name="P:AIotService.Models.Responses.MaintenancePlanOrderResponse.CycleValue">
+            <summary>周期数值</summary>
+        </member>
         <member name="P:AIotService.Models.Responses.MaintenancePlanOrderResponse.DeviceRunStatus">
             <summary>设备当前运行状态（DeviceRunStatus 枚举值），供前端在开始保养前预校验</summary>
         </member>
@@ -6416,8 +6431,14 @@
         <member name="P:AIotService.Models.Warnings.WarningChannelConfig.ConsumableCcUserIds">
             <summary>耗材类额外抄送用户ID（逗号分隔，多选）</summary>
         </member>
-        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.RemindDays">
-            <summary>提前期（天数）：7 / 30 / 60 / 自定义</summary>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.MaintenanceRemindDays">
+            <summary>保养提前提醒天数（天）：7 / 30 / 60 / 自定义</summary>
+        </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.InspectionRemindDays">
+            <summary>巡检提前提醒天数（天）：7 / 30 / 60 / 自定义</summary>
+        </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.MaintenanceRemindIgnoreCycle">
+            <summary>保养提前提醒是否忽略周期限制：true=每天/每周等短周期也发「即将到期」提前提醒</summary>
         </member>
         <member name="P:AIotService.Models.Warnings.WarningChannelConfig.FaultTimeoutHours">
             <summary>接单超时阈值（小时，报修→接单；支持小数如 0.1 / 0.01）</summary>
