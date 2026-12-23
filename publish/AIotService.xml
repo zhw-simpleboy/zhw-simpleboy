@@ -104,6 +104,9 @@
             <param name="stoppingToken"></param>
             <returns></returns>
         </member>
+        <member name="M:AIotService.BackgroundServices.RealTimeDataWriter.IsPredictiveMaintenanceEnabledCachedAsync(System.String)">
+            <summary>预测性维护开关（按设备所属租户，缓存 5 分钟，默认关）。与登录态无关，不影响采集。</summary>
+        </member>
         <member name="M:AIotService.BackgroundServices.RealTimeDataWriter.AIDetection(AIotService.Models.Devices.RealTimeData,System.String)">
             <summary>
             AI检测（知识库 + ML 模型双引擎）
@@ -128,6 +131,9 @@
         </member>
         <member name="M:AIotService.BackgroundServices.WarningScanBackgroundService.CycleLengthDays(System.String,System.Int32)">
             <summary>把保养周期折算成天数（每月按 30 天近似），用于判断「即将到期」提前提醒是否有意义。</summary>
+        </member>
+        <member name="M:AIotService.BackgroundServices.WarningScanBackgroundService.ChinaDate(System.DateTime)">
+            <summary>UTC 时刻对应的中国时区「日期」（自然日，提前期按天计算时用）。</summary>
         </member>
         <member name="T:AIotService.Channels.AI.PredictiveMaintenance.FeatureEventChannel">
             <summary>
@@ -6898,6 +6904,12 @@
         <member name="M:AIotService.Services.ITenantConfigService.SaveAsync(System.String,System.String,System.String)">
             <summary>保存配置（按 tenantId + key upsert）。</summary>
         </member>
+        <member name="M:AIotService.Services.ITenantConfigService.IsPredictiveMaintenanceEnabledAsync(System.String,System.Threading.CancellationToken)">
+            <summary>预测性维护是否启用（默认关：未配置 = false）。</summary>
+        </member>
+        <member name="M:AIotService.Services.ITenantConfigService.GetPredictiveMaintenanceEnabledTenantsAsync(System.Threading.CancellationToken)">
+            <summary>预测性维护开启的租户 ID 集合。</summary>
+        </member>
         <member name="M:AIotService.Services.RealTimeDataService.UpdateRealTimeData(System.String,AIotService.Models.Devices.BasePoint,AIotService.Enums.DataType,System.Object,System.Nullable{System.Int32},System.Nullable{System.Double},System.Nullable{System.Double},System.Boolean,System.String)">
             <summary>
             更新实时数据
@@ -6991,6 +7003,12 @@
             连续全失败降频（含 Initialize 失败）：达到阈值后把内存 LastScanTime 前移，
             让下轮调度跳过该设备，逐步拉长到 5 分钟封顶。成功后由调用方清零计数。
             </summary>
+        </member>
+        <member name="M:AIotService.Services.TenantConfigService.IsPredictiveMaintenanceEnabledAsync(System.String,System.Threading.CancellationToken)">
+            <summary>预测性维护是否启用（默认关：未配置 = false）。</summary>
+        </member>
+        <member name="M:AIotService.Services.TenantConfigService.GetPredictiveMaintenanceEnabledTenantsAsync(System.Threading.CancellationToken)">
+            <summary>预测性维护开启的租户 ID 集合。</summary>
         </member>
         <member name="T:AIotService.Services.WarningNotifier">
             <summary>
