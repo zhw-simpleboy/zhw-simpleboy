@@ -129,9 +129,6 @@
             未闭环前每日循环督办，条件消除自动闭环。
             </summary>
         </member>
-        <member name="M:AIotService.BackgroundServices.WarningScanBackgroundService.CycleLengthDays(System.String,System.Int32)">
-            <summary>把保养周期折算成天数（每月按 30 天近似），用于判断「即将到期」提前提醒是否有意义。</summary>
-        </member>
         <member name="M:AIotService.BackgroundServices.WarningScanBackgroundService.ChinaDate(System.DateTime)">
             <summary>UTC 时刻对应的中国时区「日期」（自然日，提前期按天计算时用）。</summary>
         </member>
@@ -6437,14 +6434,23 @@
         <member name="P:AIotService.Models.Warnings.WarningChannelConfig.ConsumableCcUserIds">
             <summary>耗材类额外抄送用户ID（逗号分隔，多选）</summary>
         </member>
-        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.MaintenanceRemindDays">
-            <summary>保养提前提醒天数（天）：7 / 30 / 60 / 自定义</summary>
-        </member>
         <member name="P:AIotService.Models.Warnings.WarningChannelConfig.InspectionRemindDays">
             <summary>巡检提前提醒天数（天）：7 / 30 / 60 / 自定义</summary>
         </member>
-        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.MaintenanceRemindIgnoreCycle">
-            <summary>保养提前提醒是否忽略周期限制：true=每天/每周等短周期也发「即将到期」提前提醒</summary>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.DailyRemindHours">
+            <summary>每天保养提前提醒（小时，支持小数如 0.5；0 = 不提前提醒）</summary>
+        </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.WeeklyRemindDays">
+            <summary>每周保养提前提醒（天；0 = 到期当天 0 点提醒）</summary>
+        </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.MonthlyRemindDays">
+            <summary>每月保养提前提醒（天；0 = 到期当天 0 点提醒）</summary>
+        </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.QuarterlyRemindDays">
+            <summary>每季保养提前提醒（天；0 = 到期当天 0 点提醒）</summary>
+        </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.YearlyRemindDays">
+            <summary>每年保养提前提醒（天；0 = 到期当天 0 点提醒）</summary>
         </member>
         <member name="P:AIotService.Models.Warnings.WarningChannelConfig.FaultTimeoutHours">
             <summary>接单超时阈值（小时，报修→接单；支持小数如 0.1 / 0.01）</summary>
