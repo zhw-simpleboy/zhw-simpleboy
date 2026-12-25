@@ -6467,6 +6467,9 @@
         <member name="P:AIotService.Models.Warnings.WarningChannelConfig.RemindIntervalHours">
             <summary>未闭环催办间隔（小时）：距上次提醒超过该时长才再次推送（默认 24）</summary>
         </member>
+        <member name="P:AIotService.Models.Warnings.WarningChannelConfig.WarningRetentionDays">
+            <summary>预警消息保留天数：已闭环的预警超过该天数后由清理服务删除（默认 90）</summary>
+        </member>
         <member name="T:AIotService.Models.Warnings.WarningMessage">
             <summary>
             预警消息（统一站内待办中心，一消息一行）。
